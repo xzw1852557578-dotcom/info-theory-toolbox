@@ -28,3 +28,22 @@ def test_single_symbol_code_length():
     from huffman.huffman import build_code
 
     assert len(build_code({"A": 4})["A"]) == 1
+
+
+@pytest.mark.parametrize("original", ["ABACABAD", "", "AAAA", "信息论😀信息"])
+def test_roundtrip(original):
+    from collections import Counter
+
+    from huffman.huffman import build_code, decode, encode
+
+    codes = build_code(Counter(original))
+    bits = encode(original, codes)
+    assert decode(bits, codes) == original
+
+
+@pytest.mark.parametrize("bits", ["1", "x", "01x"])
+def test_invalid_stream(bits):
+    from huffman.huffman import decode
+
+    with pytest.raises(ValueError):
+        decode(bits, {"A": "0", "B": "10", "C": "11"})

@@ -32,3 +32,26 @@ def build_code(freq):
         else:
             codes[node] = prefix or "0"
     return codes
+
+
+def encode(text, codes):
+    """Encode the text with the given codebook."""
+    return "".join(codes[symbol] for symbol in text)
+
+
+def decode(bits, codes):
+    """Decode a complete binary stream with the given codebook."""
+    symbols = {code: symbol for symbol, code in codes.items()}
+    prefixes = {code[:i] for code in symbols for i in range(1, len(code))}
+    text = []
+    prefix = ""
+    for bit in bits:
+        prefix += bit
+        if prefix in symbols:
+            text.append(symbols[prefix])
+            prefix = ""
+        elif prefix not in prefixes:
+            raise ValueError("Bit stream does not match the codebook")
+    if prefix:
+        raise ValueError("Incomplete final codeword")
+    return "".join(text)
