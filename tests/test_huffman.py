@@ -58,3 +58,26 @@ def test_read_text_frequencies(tmp_path):
     text, frequencies = read_text_frequencies(source)
     assert text == original
     assert frequencies == {"A": 2, "\r": 1, "\n": 1, "汉": 1}
+
+
+@pytest.mark.parametrize("codes", [
+    {"A": "0", "B": "00"},
+    {"A": "0", "B": "0"},
+    {"A": ""},
+    {"A": "x"},
+])
+def test_invalid_codebook(codes):
+    from huffman.huffman import decode
+
+    with pytest.raises(ValueError):
+        decode("00", codes)
+
+
+def test_equal_weights_produce_prefix_free_codes():
+    from huffman.huffman import build_code, decode, encode
+
+    codes = build_code(dict.fromkeys("ABCDE", 1))
+    for symbol, code in codes.items():
+        assert all(not other.startswith(code)
+                   for key, other in codes.items() if key != symbol)
+    assert decode(encode("ABCDE", codes), codes) == "ABCDE"

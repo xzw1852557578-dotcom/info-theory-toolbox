@@ -42,7 +42,11 @@ def encode(text, codes):
 def decode(bits, codes):
     """Decode a complete binary stream with the given codebook."""
     symbols = {code: symbol for symbol, code in codes.items()}
+    if len(symbols) != len(codes) or any(not code or set(code) - {"0", "1"} for code in symbols):
+        raise ValueError("Codewords must be unique, nonempty binary strings")
     prefixes = {code[:i] for code in symbols for i in range(1, len(code))}
+    if prefixes.intersection(symbols):
+        raise ValueError("The codebook is not prefix-free")
     text = []
     prefix = ""
     for bit in bits:
