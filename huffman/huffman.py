@@ -55,3 +55,34 @@ def decode(bits, codes):
     if prefix:
         raise ValueError("Incomplete final codeword")
     return "".join(text)
+
+
+def read_text_frequencies(path):
+    """Read UTF-8 text without altering its line endings."""
+    from collections import Counter
+    from pathlib import Path
+
+    with Path(path).open(encoding="utf-8", newline="") as source:
+        text = source.read()
+    return text, Counter(text)
+
+
+def main():
+    """Show the codebook and verify a text file can be decoded."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("path", help="Path to a UTF-8 text file")
+    args = parser.parse_args()
+    text, frequencies = read_text_frequencies(args.path)
+    codes = build_code(frequencies)
+    bits = encode(text, codes)
+    for symbol, frequency in frequencies.items():
+        print(f"{ascii(symbol)}: {frequency} -> {codes[symbol]}")
+    if decode(bits, codes) != text:
+        raise RuntimeError("Decoded text differs from input")
+    print(f"Symbols: {len(text)}, encoded bits: {len(bits)}, round-trip: OK")
+
+
+if __name__ == "__main__":
+    main()

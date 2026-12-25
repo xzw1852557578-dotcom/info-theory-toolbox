@@ -47,3 +47,14 @@ def test_invalid_stream(bits):
 
     with pytest.raises(ValueError):
         decode(bits, {"A": "0", "B": "10", "C": "11"})
+
+
+def test_read_text_frequencies(tmp_path):
+    from huffman.huffman import read_text_frequencies
+
+    source = tmp_path / "sample.txt"
+    original = "A\r\nA汉"
+    source.write_bytes(original.encode("utf-8"))
+    text, frequencies = read_text_frequencies(source)
+    assert text == original
+    assert frequencies == {"A": 2, "\r": 1, "\n": 1, "汉": 1}
